@@ -20,7 +20,7 @@
   <line x1="116" y1="196" x2="964" y2="196" stroke="#0d0d0d" stroke-width="1.5"/>
 
   <!-- SLOT: category -->
-  <rect x="116" y="208" width="147" height="36" fill="#0d0d0d"/><text class="mono" x="132" y="232" font-size="20" letter-spacing="4" fill="#e8e8e8">SECURITY</text>
+  <rect x="116" y="208" width="147" height="36" fill="#0d0d0d"/><text class="mono" x="132" y="232" font-size="20" letter-spacing="4" style="fill:#e8e8e8">SECURITY</text>
   <text class="disp" x="116" font-size="72" letter-spacing="0.5"><tspan x="116" y="300">Secure by</tspan><tspan x="116" y="380">construction.</tspan></text>
   <rect x="116" y="410" width="150" height="8" fill="#0d0d0d"/>
   <text class="mono muted" x="116" y="470" font-size="26">Immutable base. Signed packages.</text>
@@ -32,6 +32,6 @@
   <text class="mono muted" x="540" y="714" font-size="26" text-anchor="middle" letter-spacing="3">SCREENSHOT / TERMINAL</text>
 
   <rect x="60" y="946" width="960" height="74" fill="#0d0d0d"/>
-  <text class="disp" x="116" y="992" font-size="27" fill="#ededed">Systems software you can trust.</text>
-  <text class="mono" x="964" y="992" font-size="22" fill="#bdbdbd" text-anchor="end">zainiumdynamics.tech</text>
+  <text class="disp" x="116" y="992" font-size="27" style="fill:#ededed">Systems software you can trust.</text>
+  <text class="mono" x="964" y="992" font-size="22" style="fill:#bdbdbd" text-anchor="end">zainiumdynamics.tech</text>
 </svg>

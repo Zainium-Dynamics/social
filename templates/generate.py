@@ -39,7 +39,7 @@ def chip(label, x, y, fs=20, ls=4, padx=16, h=36):  # black category tag, paper 
     tw = len(label)*ADV*fs + max(0, len(label)-1)*ls
     return (f'<rect x="{x}" y="{y}" width="{tw+2*padx:.0f}" height="{h}" fill="#0d0d0d"/>'
             f'<text class="mono" x="{x+padx:.0f}" y="{y+h*0.68:.0f}" font-size="{fs}" '
-            f'letter-spacing="{ls}" fill="#e8e8e8">{label}</text>')
+            f'letter-spacing="{ls}" style="fill:#e8e8e8">{label}</text>')
 
 def mark(line, word, x, y, fs):  # black knockout highlight on a key term (mono -> exact)
     adv = ADV*fs; i = line.index(word); xw = x + len(line[:i])*adv; w = len(word)*adv
@@ -79,7 +79,7 @@ def build(name, w, h, mode):
   <image x="{L}" y="{fy}" width="{R-L}" height="{fh}" clip-path="url(#shot)" preserveAspectRatio="xMidYMid slice" xlink:href=""/>
   <path d="{brackets(L, fy, R-L, fh)}" fill="none" stroke="#0d0d0d" stroke-width="3"/>
   <text class="mono muted" x="{fc_x}" y="{fc_y}" font-size="26" text-anchor="middle" letter-spacing="3">SCREENSHOT / TERMINAL</text>'''
-    else:
+    elif mode == "text":
         hf = {1080: 88, 1350: 96, 1920: 108}[h]
         hy0 = 330
         hlines = tspans(HEAD_TEXT, L, hy0, int(hf*1.16))
@@ -98,6 +98,28 @@ def build(name, w, h, mode):
   {r3}
   <text class="mono" x="{L}" font-size="31">{body}</text>
   {arrow(L, by0+150)}'''
+
+    else:  # detail — carousel content slide
+        ty = 300
+        title = tspans(["The road to", "release."], L, ty, 62)
+        acc_y = ty + 62 + 18
+        by = acc_y + 64
+        fs, g = 28, 44
+        rk, lk = mark("Verified at boot. No surprises.", "Verified at boot.", L, by+4*g, fs)
+        body = (
+          f'<tspan x="{L}" y="{by}">Every package is built from source</tspan>'
+          f'<tspan x="{L}" y="{by+g}">on a sealed, immutable base.</tspan>'
+          f'<tspan x="{L}" y="{by+2*g}"><tspan font-weight="700">Signed.</tspan> <tspan font-weight="700">Reproducible.</tspan> Built</tspan>'
+          f'<tspan x="{L}" y="{by+3*g}">once, run anywhere on Zainium.</tspan>'
+          + lk)
+        middle = f'''  <!-- SLOT: category -->
+  {chip("DETAILS", L, 208)}
+  <text class="disp" x="{L}" font-size="52" letter-spacing="0.5">{title}</text>
+  <rect x="{L}" y="{acc_y}" width="150" height="9" fill="#0d0d0d"/>
+  <!-- SLOT: body (bold + black highlight = key terms) -->
+  {rk}
+  <text class="mono" x="{L}" font-size="{fs}">{body}</text>
+  {arrow(L, by+4*g+42)}'''
 
     svg = f'''<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
@@ -123,11 +145,11 @@ def build(name, w, h, mode):
 {middle}
 
   <rect x="60" y="{foot_y}" width="{w-120}" height="74" fill="#0d0d0d"/>
-  <text class="disp" x="{L}" y="{h-88}" font-size="27" fill="#ededed">Systems software you can trust.</text>
-  <text class="mono" x="{R}" y="{h-88}" font-size="22" fill="#bdbdbd" text-anchor="end">zainiumdynamics.tech</text>
+  <text class="disp" x="{L}" y="{h-88}" font-size="27" style="fill:#ededed">Systems software you can trust.</text>
+  <text class="mono" x="{R}" y="{h-88}" font-size="22" style="fill:#bdbdbd" text-anchor="end">zainiumdynamics.tech</text>
 </svg>
 '''
-    fn = f"post-{name}.svg" if mode == "shot" else f"post-{name}-text.svg"
+    fn = f"post-{name}{ {'shot':'', 'text':'-text', 'detail':'-detail'}[mode] }.svg"
     path = os.path.join(OUTDIR, fn)
     open(path, "w", encoding="utf-8").write(svg)
     return fn, os.path.getsize(path)
@@ -137,6 +159,6 @@ SIZES = [("square", 1080, 1080), ("portrait", 1080, 1350), ("story", 1080, 1920)
 old = os.path.join(OUTDIR, "post-template-1080.svg")
 if os.path.exists(old): os.remove(old)
 for name, w, h in SIZES:
-    for mode in ("shot", "text"):
+    for mode in ("shot", "text", "detail"):
         fn, sz = build(name, w, h, mode)
         print(f"  {fn:28} {w}x{h:<5} {sz} bytes")
