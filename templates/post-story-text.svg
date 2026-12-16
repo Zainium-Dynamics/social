@@ -19,10 +19,13 @@
   <text class="mono muted" x="964" y="150" font-size="22" text-anchor="end">2026.12.16</text>
   <line x1="116" y1="196" x2="964" y2="196" stroke="#0d0d0d" stroke-width="1.5"/>
 
+  <!-- SLOT: category -->
+  <rect x="116" y="208" width="132" height="36" fill="#0d0d0d"/><text class="mono" x="132" y="232" font-size="20" letter-spacing="4" fill="#e8e8e8">RELEASE</text>
   <text class="disp" x="116" font-size="108" letter-spacing="0.5"><tspan x="116" y="330">Trust,</tspan><tspan x="116" y="455">compiled from</tspan><tspan x="116" y="580">source.</tspan></text>
   <rect x="116" y="614" width="170" height="9" fill="#0d0d0d"/>
-  <!-- SLOT: body (bold = key terms) -->
-  <text class="mono" x="116" font-size="31" letter-spacing="0.3"><tspan x="116" y="686">Immutable base. <tspan font-weight="700">signed</tspan> packages.</tspan><tspan x="116" y="736"><tspan font-weight="700">Reproducible</tspan> builds.</tspan><tspan x="116" y="786">No surprises in <tspan font-weight="700">production.</tspan></tspan></text>
+  <!-- SLOT: body (bold + black highlight = key terms) -->
+  <rect x="379.8" y="762.4" width="200.2" height="31.6" fill="#0d0d0d"/>
+  <text class="mono" x="116" font-size="31"><tspan x="116" y="686">Immutable base. <tspan font-weight="700">signed</tspan> packages.</tspan><tspan x="116" y="736"><tspan font-weight="700">Reproducible</tspan> builds.</tspan><tspan x="116" y="786">No surprises in <tspan fill="#e8e8e8">production.</tspan></tspan></text>
   <g transform="translate(116,836)" fill="none" stroke="#0d0d0d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M0 20 C 72 -14 152 46 250 10"/><path d="M222 -6 L 252 10 L 220 26"/></g>
 
   <rect x="60" y="1786" width="960" height="74" fill="#0d0d0d"/>
