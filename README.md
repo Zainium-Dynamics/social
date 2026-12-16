@@ -26,7 +26,12 @@ export renders exactly without anything installed. `templates/fonts/` keeps the 
 TTFs; `templates/assets/logo.svg` is the icon (swap to change it everywhere, then
 re-run the generator).
 
-Edit the `SLOT` blocks (date, headline, body, screenshot `xlink:href`) for each post.
+Accent is monochrome (black-grey): a black category chip, a black knockout highlight
+on a key term, bold key words, and a hand-drawn arrow — no colour.
+
+Edit the `SLOT` blocks (category, date, headline, body, screenshot `xlink:href`) for
+each post. To change the logo, colours or layout for all sizes at once, edit
+`templates/generate.py` and run `python3 templates/generate.py`.
 
 Export to PNG (match the file's size):
 
