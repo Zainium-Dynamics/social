@@ -19,10 +19,8 @@
   <!-- paper -->
   <rect width="1080" height="1080" fill="#fcfcfc"/>
 
-  <!-- ===== logo band (0-120) : replace this group with your logo+name image ===== -->
-  <image x="90" y="34" width="64" height="64" xlink:href="assets/logo.svg"/>
-  <text class="disp" x="170" y="86" font-size="40" letter-spacing="1">ZAINIUM</text>
-  <text class="mono" x="372" y="86" font-size="22" font-weight="700" letter-spacing="5">DYNAMICS</text>
+  <!-- ===== logo band (0-120) : zainium icon + name lockup; swap assets/logo.svg to change ===== -->
+  <image x="90" y="28" width="180" height="64" preserveAspectRatio="xMidYMid meet" xlink:href="assets/logo.svg"/>
   <!-- SLOT: date -->
   <text class="mono muted" x="990" y="84" font-size="22" text-anchor="end">2026.12.16</text>
   <line x1="90" y1="120" x2="990" y2="120" stroke="#0d0d0d" stroke-width="1.5"/>
