@@ -1,40 +1,45 @@
 # social
 
-Social assets for Zainium Dynamics.
+Social assets for Zainium Dynamics — the post templates, the brand fonts, and the
+screenshots that go into the daily posts.
 
-```
-templates/     post templates (SVG) + fonts + logo
-screenshots/   OS screenshots to drop into posts
-posts/         finished daily graphics (pushed here)
-```
+What lives where:
 
-## Templates
+- **templates/** — the post templates, with the brand fonts and the logo sitting next to them.
+- **screenshots/** — OS screenshots to drop into the posts.
+- **posts/** — the finished graphics, dated and ready to go out.
 
-Grey card, black & white. Logo + "Zainium OS / Zainium Dynamics" lockup, headline,
-and a black footer bar (tagline + zainiumdynamics.tech). Two layouts per size — one
-with a framed screenshot/terminal area, one text-only.
+## The templates
 
-| file | size | use |
-|------|------|-----|
-| `post-square.svg` / `post-square-text.svg` | 1080×1080 | Instagram feed |
-| `post-portrait.svg` / `post-portrait-text.svg` | 1080×1350 | feed (biggest presence) |
-| `post-story.svg` / `post-story-text.svg` | 1080×1920 | stories / reels |
+Every template is a grey card on a plain background, kept strictly black and white.
+The logo sits up top with the Zainium Dynamics name above Zainium OS; under it a
+headline, and along the bottom a black bar with the tagline and the site address.
 
-Fonts match the website — Special Elite (display) + Anonymous Pro (mono) — and are
-embedded as base64, and the logo is inlined, so each file is self-contained and a PNG
-export renders exactly without anything installed. `templates/fonts/` keeps the raw
-TTFs; `templates/assets/logo.svg` is the icon (swap to change it everywhere, then
-re-run the generator).
+Each size comes in three cuts:
 
-Accent is monochrome (black-grey): a black category chip, a black knockout highlight
-on a key term, bold key words, and a hand-drawn arrow — no colour.
+- one with a framed area for a screenshot or a terminal shot,
+- one that is text only,
+- and a detail cut meant to be the next slide in a carousel.
 
-Edit the `SLOT` blocks (category, date, headline, body, screenshot `xlink:href`) for
-each post. To change the logo, colours or layout for all sizes at once, edit
-`templates/generate.py` and run `python3 templates/generate.py`.
+Three sizes, chosen for where they end up. Square (1080×1080) is the regular feed
+post. Portrait (1080×1350) is the feed again but taller, so it holds more of the
+screen as people scroll past. Story (1080×1920) is for stories and reels.
 
-Export to PNG (match the file's size):
+The fonts are the same two the website runs on — Special Elite for the display type and
+Anonymous Pro for the mono. Both are baked into every file along with the logo, so a
+template stands on its own with nothing to install, and when you export it to a PNG at
+its own size it comes out exactly as drawn. The raw fonts and the logo live under
+templates/ if you ever want to swap them.
 
-```
-rsvg-convert -w 1080 -h 1350 templates/post-portrait.svg -o posts/2026-12-16.png
-```
+The colour stays monochrome, and that is deliberate. The accents are all black on
+grey — a small category tag, a black marker behind a key word or two, a little bold,
+and a hand-drawn arrow pointing to the next slide. No second colour anywhere.
+
+Each template has a few slots to fill in per post: the category tag, the date, the
+headline, the body, and the screenshot. One small script rebuilds all nine files from
+the fonts and the logo, so a change to the logo or the layout lands everywhere at once.
+
+## Screenshots
+
+Real shots of the OS go in screenshots/ and then into the framed area of a post. Drop
+the latest boot screenshot in there and point the template's screenshot slot at it.
