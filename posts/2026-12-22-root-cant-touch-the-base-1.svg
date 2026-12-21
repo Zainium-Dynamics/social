@@ -21,13 +21,13 @@
 
   <!-- SLOT: category -->
   <rect x="116" y="208" width="147" height="36" fill="#0d0d0d"/><text class="mono" x="132" y="232" font-size="20" letter-spacing="4" style="fill:#e8e8e8">SECURITY</text>
-  <text class="disp" x="116" font-size="72" letter-spacing="0.5"><tspan x="116" y="300">Root can't touch</tspan><tspan x="116" y="380">the base.</tspan></text>
+  <text class="disp" x="116" font-size="72" letter-spacing="0.5"><tspan x="116" y="300">Root can&#x27;t touch</tspan><tspan x="116" y="380">the base.</tspan></text>
   <rect x="116" y="410" width="150" height="8" fill="#0d0d0d"/>
   <text class="mono muted" x="116" y="470" font-size="26">Even as root, writes to the base get refused.</text>
   <rect x="116" y="506" width="848" height="400" fill="#c6c6c6" stroke="#0d0d0d" stroke-width="2"/>
   <!-- SLOT: screenshot (set xlink:href to a file from ../screenshots/) -->
   <clipPath id="shot"><rect x="116" y="506" width="848" height="400"/></clipPath>
-  <image x="116" y="506" width="848" height="400" clip-path="url(#shot)" preserveAspectRatio="xMidYMid slice" xlink:href="../screenshots/fs-verity-refuses-crop.png"/>
+  <image x="116" y="506" width="848" height="400" clip-path="url(#shot)" preserveAspectRatio="xMidYMid meet" xlink:href="../screenshots/fs-verity-refuses.webp"/>
   <path d="M130 520 h24 M130 520 v24 M950 520 h-24 M950 520 v24 M130 892 h24 M130 892 v-24 M950 892 h-24 M950 892 v-24" fill="none" stroke="#0d0d0d" stroke-width="3"/>
 
   <rect x="60" y="946" width="960" height="74" fill="#0d0d0d"/>
