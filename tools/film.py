@@ -170,16 +170,18 @@ def assets():
          "root": ["Even root", "can't touch it."],
          "lockdown": ["Locked down", "from the kernel up."],
          "nousr": ["No /usr.", "No /bin."],
-         "layers": ["Three layers.", "One owner each."],
+         "layers": ["DHS: three layers,", "one owner each."],
          "search": ["One command.", "Three repos."],
          "depends": ["It knows what", "the base protects."],
          "libc": ["Two C libraries.", "No conflict."],
          "scratch": ["Built from scratch."],
-         "fetch": ["Its own kernel.", "COSMIC on Wayland."],
+         "fetch": ["The Linux kernel,", "patched to seal", "the base."] if V else
+                  ["The Linux kernel,", "patched to seal the base."],
          "store": ["Flathub and the", "COSMIC Store, built in."],
          "ai": ["Hardened Linux", "for the age of AI."]}
     for k, lines in P.items():
         A["p_" + k] = phrase(lines)
+    A["dhs"] = Glyph(text_mask(["Dualayer Hierarchy Standard 1.1.1"], "Anonymous Pro", 32), glow_radius=8)
     A["intro_small"] = Glyph(text_mask(["Introducing"], "Anonymous Pro", 46, bold=True), glow_radius=12)
     A["intro_word"] = Glyph(text_mask(["Zainium OS"], "Special Elite", 132 if V else 120), glow_radius=34)
     A["word"] = Glyph(text_mask(["ZAINIUM OS"], "Special Elite", 128 if V else 112), glow_radius=34)
@@ -311,7 +313,8 @@ def scene_frame(A, fi):
         op = fade(lt, 0, T, 0.5, 0.5)
         draw_plane(frame, A["shot_" + name], CX - dx / 2 + dx * lt / T, L["plane_y"], pw * L["pw"], rx,
                    ry0 + (ry1 - ry0) * ease, op * 0.95, tz=1600 if name in ("store", "ai", "boot") else 1700)
-        A["p_" + name].draw(frame, CX, L["text_y"], fade(lt, 0.3, T, 0.6, 0.5), 1.03 - 0.03 * ease)
+        ty = L["text_y"] - (60 if V and name == "fetch" else 0)
+        A["p_" + name].draw(frame, CX, ty, fade(lt, 0.3, T, 0.6, 0.5), 1.03 - 0.03 * ease)
 
     elif name == "hook":
         A["p_hook"].draw(frame, CX, CY if V else CY - 40, fade(lt, 0.4, T, 0.9, 0.6), 1.05 - 0.05 * ease)
@@ -335,6 +338,8 @@ def scene_frame(A, fi):
             k = smooth((lt - 0.7 - i * 0.45) / 0.6)
             y = L["layer_y0"] + i * L["layer_dy"] + 30 * (1 - k)
             g.draw(frame, CX, y, op * k, glow=0.35 if i else 0.7)
+        A["dhs"].draw(frame, CX, L["layer_y0"] + 3 * L["layer_dy"] - 20, op * smooth((lt - 2.2) / 0.6), glow=0.2,
+                      color=(185, 185, 185))
 
     elif name == "scratch":
         op = fade(lt, 0, T, 0.6, 0.6)
@@ -482,7 +487,21 @@ def finish():
 
 if __name__ == "__main__":
     cmd = sys.argv[2]
-    if cmd == "frames":
+    if cmd == "scenes":
+        A = assets()
+        for name, a, b in SCENES:
+            if name not in sys.argv[3:]:
+                continue
+            tmp, final = OUT / f"scene-{name}.tmp.mp4", OUT / f"scene-{name}.mp4"
+            p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s",
+                                  f"{W}x{H}", "-r", str(FPS), "-i", "-", *ENC, str(tmp)], stdin=subprocess.PIPE)
+            for fi in range(round(a * FPS), round(b * FPS)):
+                p.stdin.write(scene_frame(A, fi).tobytes())
+            p.stdin.close()
+            assert p.wait() == 0
+            tmp.rename(final)
+        finish()
+    elif cmd == "frames":
         A = assets()
         d = Path("/tmp/film-check") / ORIENT
         d.mkdir(parents=True, exist_ok=True)
