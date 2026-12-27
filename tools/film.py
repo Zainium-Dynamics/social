@@ -1,7 +1,7 @@
 """Zainium OS launch film, final cut (about 73 s), in vertical and landscape.
 
 python3 final.py <vertical|landscape> frames t1 t2 ...   check frames -> /tmp/final-check/<orient>/
-python3 final.py <vertical|landscape> render             -> /tmp/zainium-film/zainium-os-final-<orient>.mp4
+python3 final.py <vertical|landscape> render             -> /tmp/zainium-film/zainium-os-final2-<orient>.mp4
 Needs: python3, numpy, scipy, opencv-python, pillow, cairocffi, ffmpeg, and the fonts in templates/fonts.
 python3 final.py <vertical|landscape> scenes n1 n2 ...   re-render named scenes, then re-join
 """
@@ -22,37 +22,64 @@ REPO = Path(__file__).resolve().parents[1]
 SHOTS = REPO / "screenshots"
 HERE = Path("/tmp/zainium-film")
 HERE.mkdir(exist_ok=True)
-OUT = HERE / ("final-" + ORIENT)
+OUT = HERE / ("final2-" + ORIENT)
 
-# name, start, end, kind, payload
+# name, start, end, kind, payload. Every cut sits on a bar line (120 bpm, 2 s a bar).
 SCENES = [
-    ("comet", 0.0, 4.0, "comet", None),
-    ("title", 4.0, 8.5, "title", None),
-    ("desktop", 8.5, 12.5, "screen", "An OS that guards its own base."),
-    ("w_sealed", 12.5, 15.5, "word", ["Sealed."]),
-    ("sealed", 15.5, 19.5, "screen", "Every base file is hashed and checked."),
-    ("root", 19.5, 23.5, "screen", "Root asks. The base says no."),
-    ("w_root", 23.5, 26.5, "word", ["Not even", "root."] if V else ["Not even root."]),
-    ("lockdown", 26.5, 30.5, "screen", "Lockdown, AppArmor, Landlock and IPE."),
-    ("w_nousr", 30.5, 33.5, "word", ["No /usr."]),
-    ("layers", 33.5, 38.0, "layers", None),
-    ("search", 38.0, 42.0, "screen", "One command. Alpine, Chimera and Void."),
-    ("n_files", 42.0, 45.0, "number", ("25,791", "files checked at every boot")),
-    ("libc", 45.0, 49.0, "screen", "musl and glibc, side by side."),
-    ("n_time", 49.0, 52.0, "number", ("0.65 s", "to verify the seal at boot")),
-    ("store", 52.0, 56.0, "screen", "Flathub and the COSMIC Store, built in."),
-    ("w_hard", 56.0, 59.0, "invert", ["HARDENED."]),
-    ("ai", 59.0, 62.0, "line", "For the age of AI."),
-    ("sentinel", 62.0, 67.5, "sentinel", None),
-    ("end", 67.5, 73.5, "end", None),
+    ("comet", 0, 4, "comet", None),
+    ("title", 4, 8, "title", None),
+    ("desktop", 8, 12, "screen", "The COSMIC desktop, on Wayland."),
+    ("settings", 12, 16, "screen", "Linux 7.3 and COSMIC 1.12."),
+    ("launcher", 16, 20, "screen", "Your apps, one search away."),
+    ("w_sealed", 20, 22, "word", ["Sealed."]),
+    ("sealed", 22, 26, "screen", "Every base file is hashed with fs-verity."),
+    ("boot", 26, 30, "screen", "And checked again at every boot."),
+    ("n_files", 30, 32, "number", ("25,791", "base files checked at boot")),
+    ("root", 32, 36, "screen", "Root asks. The base says no."),
+    ("w_root", 36, 38, "word", ["Not even", "root."] if V else ["Not even root."]),
+    ("lockdown", 38, 42, "screen", "Lockdown, AppArmor, Landlock and IPE."),
+    ("n_time", 42, 44, "number", ("0.65 s", "to verify the seal at boot")),
+    ("w_nousr", 44, 46, "word", ["No /usr."]),
+    ("nousr", 46, 50, "screen", "Everything lives under /overlayer."),
+    ("layers", 50, 56, "layers", None),
+    ("w_zex", 56, 58, "word", ["Meet zex."]),
+    ("search", 58, 62, "screen", "One search across Alpine, Chimera and Void."),
+    ("install", 62, 66, "screen", "Installs go to userland. The base is skipped."),
+    ("depends", 66, 70, "screen", "zex knows what the base protects."),
+    ("history", 70, 74, "screen", "Every install can be rolled back."),
+    ("pin", 74, 78, "screen", "Pin the versions you want to keep."),
+    ("libc", 78, 82, "screen", "musl and glibc, side by side."),
+    ("store", 82, 86, "screen", "Flathub and the COSMIC Store, built in."),
+    ("guide", 86, 88, "screen", "The Zainium Guide explains it all."),
+    ("multiboot", 88, 90, "screen", "A fallback kernel in the boot menu."),
+    ("w_hard", 90, 92, "invert", ["HARDENED."]),
+    ("ai", 92, 96, "line", "For the age of AI."),
+    ("sentinel", 96, 104, "sentinel", None),
+    ("installer", 104, 106, "screen", "Install it in a few clicks."),
+    ("end", 106, 114, "end", None),
 ]
 DUR = SCENES[-1][2]
 NFRAMES = round(DUR * FPS)
 
-SHOT_FILES = {"desktop": ("desktop.webp", None), "sealed": ("fs-verity-refuses.webp", (0, 88, 960, 500)),
-              "root": ("elevate-protects.webp", (0, 88, 820, 400)), "lockdown": ("kernel-lockdown.webp", (0, 88, 820, 400)),
-              "search": ("zex-search.webp", (0, 88, 960, 500)), "libc": ("glibc-and-musl.webp", (0, 88, 980, 360)),
-              "store": ("cosmic-store.webp", None)}
+# file, crop box (full-size pixels), zoom focus (fraction of the crop)
+SHOT_FILES = {"desktop": ("desktop.webp", None, (0.5, 0.75)),
+              "settings": ("settings-about.webp", (760, 590, 1440, 900), (0.7, 0.55)),
+              "launcher": ("app-launcher.webp", (370, 60, 1570, 750), (0.4, 0.2)),
+              "sealed": ("fs-verity-refuses.webp", (0, 88, 960, 500), (0.45, 0.45)),
+              "boot": ("securing-splash.webp", (560, 300, 1360, 1060), (0.5, 0.5)),
+              "root": ("elevate-protects.webp", (0, 88, 820, 400), (0.45, 0.3)),
+              "lockdown": ("kernel-lockdown.webp", (0, 88, 820, 400), (0.4, 0.6)),
+              "nousr": ("overlayer-layers.webp", (0, 88, 1020, 340), (0.3, 0.35)),
+              "search": ("zex-search.webp", (0, 88, 960, 500), (0.3, 0.55)),
+              "install": ("zex-install.webp", (0, 88, 740, 880), (0.35, 0.12)),
+              "depends": ("zex-depends.webp", (0, 88, 640, 540), (0.3, 0.6)),
+              "history": ("zex-history.webp", (0, 88, 880, 300), (0.4, 0.5)),
+              "pin": ("zex-pin.webp", (0, 88, 640, 680), (0.3, 0.2)),
+              "libc": ("glibc-and-musl.webp", (0, 88, 980, 360), (0.45, 0.8)),
+              "store": ("cosmic-store.webp", None, (0.35, 0.3)),
+              "guide": ("zainium-guide.webp", (0, 60, 1300, 820), (0.6, 0.4)),
+              "multiboot": ("multiboot-menu.webp", (440, 340, 840, 460), (0.4, 0.5)),
+              "installer": ("installer-welcome.webp", (205, 70, 1085, 690), (0.3, 0.5))}
 
 
 def smooth(x):
@@ -233,7 +260,7 @@ def assets():
     A["brand"] = Glyph(text_mask(["Zainium Dynamics"], disp, 36, pad=8), glow=8)
     A["intro_small"] = Glyph(text_mask(["Introducing"], sans, 46 if V else 44, bold=True), glow=12)
     A["intro_word"] = Glyph(text_mask(["Zainium OS"], disp, 150 if V else 140, max_w=mw), glow=36)
-    A["release"] = Glyph(text_mask(["release 2026.12.13"], sans, 40 if V else 36), glow=10)
+    A["release"] = Glyph(text_mask(["Sealed Linux, hardened for the age of AI"], sans, 38 if V else 36, max_w=mw), glow=10)
     for name, a, b, kind, pay in SCENES:
         if kind == "screen":
             A["cap_" + name] = Glyph(text_mask([pay] if not V or len(pay) < 30 else wrap(pay), sans,
@@ -264,15 +291,15 @@ def assets():
     A["sn_soon"] = Glyph(text_mask(["Coming soon."], sans, 40, bold=True), glow=10)
     A["end_word"] = Glyph(text_mask(["Zainium OS"], disp, 150 if V else 132, max_w=mw), glow=36)
     A["end_tag"] = Glyph(text_mask(["Hardened Linux for the age of AI."], sans, 40 if V else 38, max_w=mw), glow=10)
-    A["end_rel"] = Glyph(text_mask(["Sealed. Independent. GPL-3.0."], sans, 34 if V else 32), glow=8)
+    A["end_rel"] = Glyph(text_mask(["Sealed Linux. Free software under the GPL-3.0."], sans, 34 if V else 32), glow=8)
     A["end_url"] = Glyph(text_mask(["zainiumdynamics.tech"], sans, 40 if V else 38, bold=True), glow=10)
-    for k, (f, box) in SHOT_FILES.items():
+    for k, (f, box, _focus) in SHOT_FILES.items():
         im = Image.open(SHOTS / f).convert("RGB")
         if box:
             im = im.crop(box)
         im = im.resize((im.width * 2, im.height * 2), Image.LANCZOS)
         img = np.asarray(im).astype(np.float32)
-        img = np.clip(img * 1.6 - cv2.GaussianBlur(img, (0, 0), 1.6) * 0.6, 0, 255).astype(np.uint8)
+        img = np.clip(img * 1.45 - cv2.GaussianBlur(img, (0, 0), 1.4) * 0.45, 0, 255).astype(np.uint8)
         a = round_alpha(img.shape[0], img.shape[1], 36)
         A["shot_" + k] = (img, a)
     return A
@@ -331,8 +358,27 @@ def draw_screen(frame, shot, dst, op, blur=0.0, shadow=0.75):
     frame[y0:y1, x0:x1] = np.clip(out, 0, 255).astype(np.uint8)
 
 
-SCREEN_MOVE = {"desktop": (12, -16, -6), "sealed": (16, -14, -4), "root": (16, 14, 4), "lockdown": (16, -14, -4),
-               "search": (14, 14, 4), "libc": (16, -12, -4), "store": (10, 14, 4)}
+def screen_quad(name, img, lt, T):
+    hw = img.shape[0] / img.shape[1]
+    maxw, maxh = (920, 980) if V else (1500, 680)
+    width = min(maxw, maxh / hw)
+    e = smooth(lt / T)
+    side = 1 if (sum(map(ord, name)) % 2) else -1
+    dst = project(width, hw, 5 - 3 * e, side * (7 - 9 * e), CX, CY - (90 if V else 70), tz=1500)
+    # push in towards the focus line in the second half of the scene
+    fx, fy = SHOT_FILES[name][2]
+    z = 1 + (0.1 if V else 0.14) * smooth((lt - T * 0.35) / (T * 0.6))
+    tl, tr, br, bl = dst
+    F = tl + (tr - tl) * fx + (bl - tl) * fy
+    C = np.array([CX, CY - (90 if V else 70)], np.float32)
+    k = smooth((lt - T * 0.35) / (T * 0.6)) * 0.3
+    q = F + (dst - F) * z + (C - F) * k
+    # keep the whole screen inside the frame
+    x0, x1 = q[:, 0].min(), q[:, 0].max()
+    m = 24
+    if x1 - x0 < W - 2 * m:
+        q[:, 0] += max(0, m - x0) - max(0, x1 - (W - m))
+    return q.astype(np.float32)
 
 
 # ---------- scenes ----------
@@ -396,11 +442,11 @@ def comet_scene(frame, A, lt, T):
 
 def word_card(frame, A, g, lt, T, invert=False, sub=None, ty=None, echoes=True):
     ty = ty if ty is not None else CY
-    enter = smooth(lt / 0.45)
-    leave = smooth((lt - (T - 0.4)) / 0.4)
+    enter = smooth(lt / 0.3)
+    leave = smooth((lt - (T - 0.25)) / 0.25)
     op = enter * (1 - leave)
     if invert:
-        k = smooth(lt / 0.25) * (1 - smooth((lt - (T - 0.25)) / 0.25))
+        k = smooth(lt / 0.15) * (1 - smooth((lt - (T - 0.2)) / 0.2))
         bgimg = np.full((H, W, 3), 238, np.float32) - lights(lt, 0.5)
         frame[:] = (frame.astype(np.float32) * (1 - k) + bgimg * k).astype(np.uint8)
         col = (12, 12, 14)
@@ -444,20 +490,14 @@ def scene_frame(A, fi):
                           color=(170, 170, 170))
 
     elif kind == "screen":
-        frame[:] = np.clip(frame + silk(t, 0.75) + lights(t, 0.5), 0, 255).astype(np.uint8)
-        op = smooth(lt / 0.35) * (1 - smooth((lt - (T - 0.35)) / 0.35))
-        focus = (1 - smooth(lt / 0.7)) * 14 + smooth((lt - (T - 0.5)) / 0.5) * 14
-        rx, ry0, ry1 = SCREEN_MOVE[name]
+        frame[:] = np.clip(frame + silk(t, 0.7) + lights(t, 0.5), 0, 255).astype(np.uint8)
+        op = smooth(lt / 0.25) * (1 - smooth((lt - (T - 0.2)) / 0.2))
         img = A["shot_" + name][0]
-        hw = img.shape[0] / img.shape[1]
-        width = (980 if V else 1350) * (0.94 + 0.08 * ease)
-        if hw > 0.5 and not V:
-            width *= 0.85
-        cy = (CY - 60) if V else (CY - 60)
-        dst = project(width, hw, rx * (1 - 0.5 * ease), ry0 + (ry1 - ry0) * ease, CX, cy, tz=1650 - 120 * ease)
-        draw_screen(frame, A["shot_" + name], dst, op, blur=focus)
-        A["cap_" + name].draw(frame, CX, dst[:, 1].max() + (120 if V else 70), fade(lt, 0.4, T, 0.5, 0.4),
-                              glow=0.2, mblur=(1 - smooth((lt - 0.4) / 0.35)) * 30)
+        dst = screen_quad(name, img, lt, T)
+        draw_screen(frame, A["shot_" + name], dst, op, blur=(1 - smooth(lt / 0.25)) * 4)
+        cap_y = min(dst[:, 1].max() + (110 if V else 70), H - (380 if V else 120))
+        A["cap_" + name].draw(frame, CX, cap_y, fade(lt, 0.3, T, 0.4, 0.25), glow=0.2,
+                              mblur=(1 - smooth((lt - 0.3) / 0.3)) * 30)
 
     elif kind == "word":
         frame[:] = np.clip(frame + lights(t, 0.8), 0, 255).astype(np.uint8)
@@ -636,8 +676,8 @@ def soundtrack(path):
         wf.writeframes((st * 32767).astype("<i2").tobytes())
 
 
-ENC = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-r", str(FPS)]
-FINAL = HERE / f"zainium-os-final-{ORIENT}.mp4"
+ENC = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p", "-r", str(FPS)]
+FINAL = HERE / f"zainium-os-final2-{ORIENT}.mp4"
 
 
 def render_scene(A, name, a, b):
@@ -653,10 +693,12 @@ def render_scene(A, name, a, b):
 
 def finish():
     (OUT / "list.txt").write_text("".join(f"file '{OUT / (s[0] + '.mp4')}'\n" for s in SCENES))
-    soundtrack(OUT / "sound.wav")
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import music
+    music.render(OUT / "sound.wav", DUR)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(OUT / "list.txt"),
                     "-c", "copy", str(OUT / "video.mp4")], check=True)
-    tmp = HERE / f"zainium-os-final-{ORIENT}.tmp.mp4"
+    tmp = HERE / f"zainium-os-final2-{ORIENT}.tmp.mp4"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(OUT / "video.mp4"), "-i", str(OUT / "sound.wav"),
                     "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest",
                     "-movflags", "+faststart", str(tmp)], check=True)
@@ -667,7 +709,7 @@ if __name__ == "__main__":
     cmd = sys.argv[2]
     if cmd == "frames":
         A = assets()
-        d = Path("/tmp/final-check") / ORIENT
+        d = Path("/tmp/final2-check") / ORIENT
         d.mkdir(parents=True, exist_ok=True)
         for s in sys.argv[3:]:
             Image.fromarray(scene_frame(A, min(round(float(s) * FPS), NFRAMES - 1))).save(d / f"t{float(s):05.1f}.jpg",
