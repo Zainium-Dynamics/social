@@ -35,11 +35,11 @@ NFRAMES = round(DUR * FPS)
 if V:
     L = dict(text_y=820, plane_y=1200, pw=1.0, logo_y=820, word_y=1200, tag_y=1300, sub_y=1370, url_y=1450,
              intro_logo_y=900, intro_small_y=620, intro_word_y=1290, orbit=(CX, 1080, 380, 150),
-             scratch_y=720, layer_y0=1020, layer_dy=170, cap_y=300, handle=(200, 1640))
+             scratch_y=720, layer_y0=1020, layer_dy=170, cap_y=300, handle=(230, 1640))
 else:
     L = dict(text_y=260, plane_y=700, pw=1.08, logo_y=380, word_y=690, tag_y=790, sub_y=850, url_y=925,
              intro_logo_y=470, intro_small_y=190, intro_word_y=790, orbit=(CX, 640, 560, 120),
-             scratch_y=230, layer_y0=470, layer_dy=150, cap_y=None, handle=(190, 1030))
+             scratch_y=230, layer_y0=470, layer_dy=150, cap_y=None, handle=(230, 1028))
 
 
 def smooth(x):
@@ -162,7 +162,7 @@ def assets():
     A["logo"] = Glyph(mask, glow_radius=40, rgb=rgb)
     A["caption"] = Glyph(text_mask(["Introducing Zainium OS", "sealed Linux for the age of AI"], "Anonymous Pro",
                                    44, bold=True, spacing=1.3), glow_radius=10)
-    A["handle"] = Glyph(text_mask(["@zainium_dynamics"], "Anonymous Pro", 30, bold=True), glow_radius=8)
+    A["handle"] = Glyph(text_mask(["Zainium Dynamics"], "Special Elite", 36, pad=8), glow_radius=8)
     P = {"hook": ["What if even root", "couldn't break", "your system?"] if V else
                   ["What if even root", "couldn't break your system?"],
          "boot": ["Checked at every boot."],
@@ -211,8 +211,11 @@ def assets():
         im = Image.open(SHOTS / f).convert("RGB")
         if box:
             im = im.crop(box)
-        img = np.asarray(im)
-        A["shot_" + k] = (img, plane_alpha(*img.shape[:2], far_fade=ff))
+        im = im.resize((im.width * 2, im.height * 2), Image.LANCZOS)
+        img = np.asarray(im).astype(np.float32)
+        soft = cv2.GaussianBlur(img, (0, 0), 1.6)
+        img = np.clip(img * 1.6 - soft * 0.6, 0, 255).astype(np.uint8)
+        A["shot_" + k] = (img, plane_alpha(*img.shape[:2], far_fade=min(ff, 0.22)))
     return A
 
 
@@ -273,10 +276,10 @@ def draw_plane(frame, shot, cx, cy, width, rot_x, rot_y, opacity, tz=1700.0, fca
     src = np.array([[0, 0], [w, 0], [w, h], [0, h]], np.float32)
     M = cv2.getPerspectiveTransform(src, dst - np.array([x0, y0], np.float32))
     size = (x1 - x0, y1 - y0)
-    wi = cv2.warpPerspective(img, M, size, flags=cv2.INTER_LINEAR)
+    wi = cv2.warpPerspective(img, M, size, flags=cv2.INTER_AREA)
     wa = cv2.warpPerspective(alpha, M, size, flags=cv2.INTER_LINEAR).astype(np.float32)[..., None] / 255 * opacity
     roi = frame[y0:y1, x0:x1].astype(np.float32)
-    frame[y0:y1, x0:x1] = np.clip(roi * (1 - wa) + np.minimum(wi.astype(np.float32) * 1.45 + 6, 255) * wa,
+    frame[y0:y1, x0:x1] = np.clip(roi * (1 - wa) + np.minimum(wi.astype(np.float32) * 1.3 + 4, 255) * wa,
                                   0, 255).astype(np.uint8)
 
 
@@ -291,10 +294,10 @@ def shine(glyph, frame, cx, cy, scale, p, strength=0.9):
 
 
 # plane motion per scene: width, rot_x, rot_y start, rot_y end, x drift
-PLANES = {"boot": (900, 10, -8, 6, 0), "sealed": (1300, 40, -22, -12, -70), "root": (1250, 38, 24, 12, 60),
-          "lockdown": (1250, 38, -20, -10, -60), "nousr": (1380, 38, -16, -8, -70), "search": (1300, 36, 18, 8, 60),
-          "depends": (1050, 34, -18, -8, -50), "libc": (1300, 38, 18, 8, 70), "fetch": (1150, 30, -16, -6, -50),
-          "store": (1000, 14, 18, 6, 0), "ai": (980, 14, -20, -6, 0)}
+PLANES = {"boot": (900, 8, -6, 4, 0), "sealed": (1200, 24, -14, -6, -50), "root": (1150, 24, 14, 6, 50),
+          "lockdown": (1150, 24, -14, -6, -50), "nousr": (1250, 24, -12, -5, -50), "search": (1200, 22, 12, 5, 50),
+          "depends": (980, 20, -12, -5, -40), "libc": (1200, 24, 12, 5, 50), "fetch": (1080, 20, -12, -4, -40),
+          "store": (1000, 10, 12, 4, 0), "ai": (980, 10, -14, -4, 0)}
 
 
 def scene_frame(A, fi):
@@ -376,8 +379,16 @@ def scene_frame(A, fi):
     end = 1 - smooth((t - (DUR - 0.8)) / 0.8)
     if L["cap_y"]:
         A["caption"].draw(frame, CX, L["cap_y"], smooth((t - 0.2) / 0.6) * end, glow=0.25)
-    hx, hy = L["handle"]
-    A["handle"].draw(frame, hx, hy, smooth((t - 9.5) / 0.6) * end * 0.85, glow=0.2, color=(210, 210, 210))
+    _, hy = L["handle"]
+    hop = smooth((t - 9.5) / 0.6) * end
+    lg = A["logo"]
+    lsc = 54 / lg.mask.shape[0]
+    lw = lg.mask.shape[1] * lsc
+    tw = A["handle"].mask.shape[1]
+    margin = 56
+    lg.draw(frame, margin + lw / 2, hy - 2, hop, lsc, glow=0.15)
+    hx = margin + lw + 4 + tw / 2
+    A["handle"].draw(frame, hx, hy, hop * 0.92, glow=0.15, color=(225, 225, 225))
     return frame
 
 
