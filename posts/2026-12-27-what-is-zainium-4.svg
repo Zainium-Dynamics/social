@@ -20,13 +20,13 @@
   <line x1="116" y1="196" x2="964" y2="196" stroke="#0d0d0d" stroke-width="1.5"/>
 
   <!-- SLOT: category -->
-  <rect x="116" y="208" width="132" height="36" fill="#0d0d0d"/><text class="mono" x="132" y="232" font-size="20" letter-spacing="4" style="fill:#e8e8e8">DETAILS</text>
-  <text class="disp" x="116" font-size="52" letter-spacing="0.5"><tspan x="116" y="300">Who it&#x27;s for.</tspan></text>
-  <rect x="116" y="318" width="150" height="9" fill="#0d0d0d"/>
+  <rect x="116" y="208" width="147" height="36" fill="#0d0d0d"/><text class="mono" x="132" y="232" font-size="20" letter-spacing="4" style="fill:#e8e8e8">SECURITY</text>
+  <text class="disp" x="116" font-size="52" letter-spacing="0.5"><tspan x="116" y="300">How the seal</tspan><tspan x="116" y="362">works.</tspan></text>
+  <rect x="116" y="380" width="150" height="9" fill="#0d0d0d"/>
   <!-- SLOT: body (bold + black highlight = key terms) -->
-  <rect x="598.1" y="404.7" width="151.6" height="28.6" fill="#0d0d0d"/>
-  <text class="mono" x="116" font-size="28"><tspan x="116" y="382">People who want to trust the base they run:</tspan><tspan x="116" y="426">security work, development, and <tspan fill="#e8e8e8">AI agents</tspan> that</tspan><tspan x="116" y="470">shouldn&#x27;t be able to break the system, by</tspan><tspan x="116" y="514">mistake or on purpose. It&#x27;s also a normal</tspan><tspan x="116" y="558">desktop: COSMIC, Firefox, Flatpak and the</tspan><tspan x="116" y="602"><tspan font-weight="700">COSMIC Store</tspan>. No terminal needed for basics.</tspan></text>
-  <g transform="translate(116,644)" fill="none" stroke="#0d0d0d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M0 20 C 72 -14 152 46 250 10"/><path d="M222 -6 L 252 10 L 220 26"/></g>
+  <rect x="521.7" y="422.7" width="105.7" height="28.6" fill="#0d0d0d"/>
+  <text class="mono" x="116" font-size="28"><tspan x="116" y="444">The base is mounted with a <tspan fill="#e8e8e8">sealed</tspan> OverlayFS</tspan><tspan x="116" y="488">option: nobody can make it writable, not even</tspan><tspan x="116" y="532">root. Every base file has an <tspan font-weight="700">fs-verity</tspan> hash, so</tspan><tspan x="116" y="576">the kernel refuses to change it. Base updates</tspan><tspan x="116" y="620">are applied at the next boot, as one unit, and</tspan><tspan x="116" y="664">a failed update is undone right there.</tspan></text>
+  <g transform="translate(116,706)" fill="none" stroke="#0d0d0d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M0 20 C 72 -14 152 46 250 10"/><path d="M222 -6 L 252 10 L 220 26"/></g>
 
   <rect x="60" y="946" width="960" height="74" fill="#0d0d0d"/>
   <text class="disp" x="116" y="992" font-size="27" style="fill:#ededed">Systems software you can trust.</text>

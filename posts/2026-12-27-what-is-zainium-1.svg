@@ -23,7 +23,7 @@
   <rect x="116" y="208" width="103" height="36" fill="#0d0d0d"/><text class="mono" x="132" y="232" font-size="20" letter-spacing="4" style="fill:#e8e8e8">ABOUT</text>
   <text class="disp" x="116" font-size="72" letter-spacing="0.5"><tspan x="116" y="300">What is</tspan><tspan x="116" y="380">Zainium OS?</tspan></text>
   <rect x="116" y="410" width="150" height="8" fill="#0d0d0d"/>
-  <text class="mono muted" x="116" y="470" font-size="26">An independent Linux, built from scratch.</text>
+  <text class="mono muted" x="116" y="470" font-size="26">Hardened Linux for the age of AI.</text>
   <rect x="116" y="506" width="848" height="400" fill="#c6c6c6" stroke="#0d0d0d" stroke-width="2"/>
   <!-- SLOT: screenshot (set xlink:href to a file from ../screenshots/) -->
   <clipPath id="shot"><rect x="116" y="506" width="848" height="400"/></clipPath>
